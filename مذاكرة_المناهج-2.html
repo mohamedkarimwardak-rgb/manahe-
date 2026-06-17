@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مذاكرة المناهج وطرق التدريس</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d5a3d;
+    --green-light: #3d7a52;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --cream-dark: #ebe4d4;
+    --white: #ffffff;
+    --red: #8b2020;
+    --text-dark: #1a1a1a;
+    --text-mid: #3a3a3a;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--green-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-family: 'Amiri', serif;
+    color: var(--gold);
+    font-size: 1.7rem;
+    line-height: 1.4;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .header p {
+    color: var(--cream-dark);
+    font-size: 0.85rem;
+    margin-top: 6px;
+    opacity: 0.8;
+  }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 500px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    height: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--cream);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    border-top: 4px solid var(--gold);
+  }
+
+  .section-badge {
+    display: inline-block;
+    background: var(--green-mid);
+    color: var(--gold-light);
+    font-size: 0.72rem;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .question {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--white);
+    border: 2px solid #d0c9b8;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: right;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--green-light);
+    background: #eef5f0;
+    transform: translateX(-2px);
+  }
+
+  .option-btn.correct {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    font-weight: 700;
+  }
+
+  .option-btn.wrong {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* True/False buttons */
+  .tf-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .tf-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid #d0c9b8;
+    background: var(--white);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tf-btn.sahh { color: #155724; }
+  .tf-btn.khata { color: #721c24; }
+
+  .tf-btn:hover:not(:disabled) {
+    transform: scale(1.03);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  }
+
+  .tf-btn.correct { background: #d4edda; border-color: #28a745; }
+  .tf-btn.wrong   { background: #f8d7da; border-color: #dc3545; }
+  .tf-btn:disabled { cursor: default; }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: #d4edda; color: #155724; border-right: 4px solid #28a745; }
+  .feedback.wrong-fb   { background: #f8d7da; color: #721c24; border-right: 4px solid #dc3545; }
+
+  .next-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    color: var(--gold-light);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.2s;
+  }
+
+  .next-btn:hover { opacity: 0.9; }
+  .next-btn.show { display: block; }
+
+  /* Score screen */
+  .score-screen {
+    background: var(--cream);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    display: none;
+  }
+
+  .score-screen.show { display: block; }
+
+  .score-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    border: 4px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+
+  .score-num {
+    font-family: 'Amiri', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .score-total {
+    font-size: 0.8rem;
+    color: var(--cream-dark);
+  }
+
+  .score-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.4rem;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+
+  .score-msg {
+    font-size: 0.9rem;
+    color: var(--text-mid);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .restart-btn {
+    padding: 13px 32px;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+    color: var(--gold-light);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .card-body { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>مذاكرة المناهج وطرق التدريس</h1>
+  <p>د. منصور الصبحي — كلية المسجد النبوي</p>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+<div class="progress-text" id="progressText"></div>
+
+<div class="card" id="quizCard">
+  <div class="card-body" id="cardBody"></div>
+</div>
+
+<div class="score-screen" id="scoreScreen">
+  <div class="score-circle">
+    <span class="score-num" id="scoreNum"></span>
+    <span class="score-total" id="scoreTotal"></span>
+  </div>
+  <div class="score-title" id="scoreTitle"></div>
+  <div class="score-msg" id="scoreMsg"></div>
+  <button class="restart-btn" onclick="restart()">إعادة المذاكرة</button>
+</div>
+
+<script>
+const questions = [
+  // ===== صح وخطأ =====
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "الأهداف بعيدة المدى تسمى الأغراض.",
+    answer: false,
+    explain: "خطأ — الأهداف بعيدة المدى تسمى «غايات»، أما «الأغراض» فهي الأهداف متوسطة المدى."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "المقابلة من أساليب التقويم التي تركز على الأفعال أكثر من الأقوال.",
+    answer: false,
+    explain: "خطأ — المقابلة شفوية تكشف الميول وتركز على الأقوال، أما الملاحظة فهي التي تركز على الأفعال."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "يتم معالجة المحتوى وإيصاله للتلاميذ بواسطة طرق التدريس.",
+    answer: true,
+    explain: "صح — طرق التدريس هي الوسيلة التي تُوصِل المحتوى من المعلم إلى الطالب."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "المفهوم الواسع للمنهج مركز على حفظ المعلومات واستذكارها.",
+    answer: false,
+    explain: "خطأ — هذا وصف المفهوم القديم الضيق. أما المفهوم الواسع فيركز على الفهم والتفكير والنمو الشامل."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "من الأسس التي يجب توفرها في طرق التدريس الاهتمام بالمستوى التربوي الذي يبدأ من التلاميذ.",
+    answer: true,
+    explain: "صح — اختيار طريقة التدريس يراعي خصائص المتعلمين ومستوياتهم."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "من الأسس التي تقوم عليها عملية التقويم مراعاة الظروف الاقتصادية.",
+    answer: true,
+    explain: "صح — من أسس التقويم أن يكون اقتصاديًا في الوقت والجهد والتكاليف."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "الخطوة الثانية في اختيار المحتوى العلمي هي اختيار الموضوعات الرئيسة.",
+    answer: false,
+    explain: "خطأ — الخطوة الأولى هي اختيار الموضوعات الرئيسية، والثانية هي اختيار الأفكار الرئيسية لكل موضوع."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "المرحلة الثالثة في التربية العملية هي مرحلة التدريس المصغر.",
+    answer: false,
+    explain: "خطأ — الثالثة هي التدريس الفعلي. والثانية هي التدريس المصغر. والأولى هي المشاهدة."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "المعرفة أوسع جوانب الخبرة التي يمكن أن يكتسبها الإنسان.",
+    answer: true,
+    explain: "صح — المعرفة هي التصورات الفكرية التي تتكون نتيجة التفاعل مع البيئة، وهي من أهم جوانب الخبرة."
+  },
+  {
+    section: "السؤال الأول — صح وخطأ",
+    type: "tf",
+    q: "ينبغي أن تكون الخبرات المقدمة في المنهج متدرجة من الجزء إلى الكل.",
+    answer: false,
+    explain: "خطأ — الصحيح أن تكون من الكل إلى الجزء، ومن العام إلى الخاص."
+  },
+  // ===== اختيار من متعدد =====
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "طبيعة المتعلم وخصائص نموه من:",
+    options: ["أ. مستويات الأهداف", "ب. مصادر اشتقاق الأهداف", "ج. شروط الأهداف", "د. مجالات الأهداف"],
+    answer: 1,
+    explain: "مصادر اشتقاق الأهداف خمسة: العقيدة + حاجات المجتمع + طبيعة المتعلم + طبيعة المادة + متطلبات العصر."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "من أمثلة طرق التدريس الحديثة:",
+    options: ["أ. طرح الأسئلة", "ب. ضرب الأمثلة", "ج. المناقشة والحوار", "د. العصف الذهني"],
+    answer: 3,
+    explain: "طرق التدريس الحديثة: العصف الذهني، التعليم التعاوني، حل المشكلات إبداعيًا."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "الأسئلة التي تمتاز بالصعوبة في إعدادها هي الأسئلة:",
+    options: ["أ. الشفهية", "ب. المقالية", "ج. الموضوعية", "د. العلمية"],
+    answer: 2,
+    explain: "الأسئلة الموضوعية سهلة التصحيح لكنها صعبة الإعداد وتأخذ وقتًا طويلًا في وضعها."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "من العوامل المؤثرة في اختيار طرق التدريس:",
+    options: ["أ. طبيعة المادة", "ب. رغبة أولياء الأمور", "ج. أسماء الطلبة", "د. طبيعة الجو"],
+    answer: 0,
+    explain: "طبيعة المادة من أبرز العوامل المؤثرة في اختيار طريقة التدريس المناسبة."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "من الصفات المهنية للمعلم:",
+    options: ["أ. الصدق", "ب. العدل", "ج. الإخلاص", "د. الإلمام بالمادة العلمية"],
+    answer: 3,
+    explain: "الصدق والعدل والإخلاص من الصفات الأخلاقية. أما المهنية فتشمل: الإلمام بالمادة، القدرة على التوصيل، تحضير الدرس، مراعاة الفروق الفردية."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "الموقف الذي يتخذه الفرد نحو شيء معين هو تعريف:",
+    options: ["أ. المهارة", "ب. الاتجاه", "ج. المعرفة", "د. القيمة"],
+    answer: 1,
+    explain: "الاتجاه: هو الموقف الذي يتخذه الفرد تجاه شيء معين؛ إما مؤيدًا أو معارضًا أو محايدًا."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "مجموعة العوامل الاجتماعية التي تؤثر على تخطيط المنهج هو تعريف الأساس:",
+    options: ["أ. المعرفي", "ب. الديني", "ج. النفسي", "د. الاجتماعي"],
+    answer: 3,
+    explain: "الأساس الاجتماعي: مجموعة من العوامل والقوى الاجتماعية التي تؤثر في تخطيط المنهج وتنفيذه."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "عندما يكون لدى الطالب ارتياح وشعور قوي يدفعه للاهتمام بموضوع معين فإن هذا يسمى:",
+    options: ["أ. الاتجاه", "ب. المهارة", "ج. المعرفة", "د. الميل"],
+    answer: 3,
+    explain: "الميل: شعور قوي عند الفرد يدفعه للاهتمام بشيء معين، ويكون مصحوبًا بالرضى والارتياح."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "إذا أُعطي التقويم نفس النتائج إذا تمت إعادته فإنه يوصف بـ:",
+    options: ["أ. الصدق", "ب. الثبات", "ج. الموضوعية", "د. الشمولية"],
+    answer: 1,
+    explain: "الثبات: أن يعطي التقويم نفس النتائج عند إعادته. رابط: صَثَم = صدق + ثبات + موضوعية."
+  },
+  {
+    section: "السؤال الثاني — اختيار من متعدد",
+    type: "mcq",
+    q: "مراعاة الفروق الفردية بين التلاميذ من الأهداف التابعة للأساس:",
+    options: ["أ. الديني", "ب. الاجتماعي", "ج. المعرفي", "د. النفسي"],
+    answer: 3,
+    explain: "الأساس النفسي يرتبط بالنمو الفردي ومراعاة الفروق بين المتعلمين."
+  },
+  // ===== السؤال الثالث =====
+  {
+    section: "السؤال الثالث — عناصر الثقافة",
+    type: "mcq",
+    q: "اللغة مثال على أي عنصر من عناصر الثقافة؟",
+    options: ["أ. الخصوصيات", "ب. العموميات", "ج. المتغيرات", "د. الثوابت"],
+    answer: 1,
+    explain: "العموميات: ما يشترك فيه معظم أفراد المجتمع كاللغة والعادات العامة."
+  },
+  {
+    section: "السؤال الثالث — عناصر الثقافة",
+    type: "mcq",
+    q: "ما يختص به الأطباء دون غيرهم مثال على:",
+    options: ["أ. العموميات", "ب. المتغيرات", "ج. الخصوصيات", "د. الثوابت"],
+    answer: 2,
+    explain: "الخصوصيات: ما تختص به فئة معينة دون غيرها، كلغة الأطباء أو المهندسين."
+  },
+  {
+    section: "السؤال الثالث — عناصر الثقافة",
+    type: "mcq",
+    q: "الأشياء الجديدة التي لا هي عمومية ولا خصوصية تسمى:",
+    options: ["أ. العموميات", "ب. الخصوصيات", "ج. الثوابت", "د. المتغيرات"],
+    answer: 3,
+    explain: "المتغيرات: أشياء جديدة لا تنتمي للعموميات ولا للخصوصيات، مثال: قيادة المرأة للسيارة."
+  },
+  // ===== السؤال الرابع =====
+  {
+    section: "السؤال الرابع — أسس التقويم",
+    type: "mcq",
+    q: "أسس بناء المنهج الأربعة هي (رابط الحفظ: دِنا مَع):",
+    options: [
+      "أ. الديني + الإنساني + الاجتماعي + المعرفي",
+      "ب. الديني + النفسي + الاجتماعي + المعرفي",
+      "ج. الديني + الأخلاقي + الاجتماعي + المعرفي",
+      "د. الديني + الثقافي + الاجتماعي + المعرفي"
+    ],
+    answer: 1,
+    explain: "دِنا مَع = ديني + نفسي + اجتماعي + معرفي. وهذه هي الأسس الأربعة لبناء المنهج."
+  },
+  {
+    section: "السؤال الرابع — أسس التقويم",
+    type: "mcq",
+    q: "الأساس الذي يهدف إلى تحقيق العبودية لله في نفوس الطلبة هو:",
+    options: ["أ. الأساس النفسي", "ب. الأساس المعرفي", "ج. الأساس الديني", "د. الأساس الاجتماعي"],
+    answer: 2,
+    explain: "الأساس الديني: هدفه تحقيق العبودية لله وإعداد إنسان صالح متكامل."
+  },
+  // ===== السؤال الخامس =====
+  {
+    section: "السؤال الخامس — حاجات التلاميذ",
+    type: "mcq",
+    q: "تشير الدراسات إلى أن كم بالمئة من المتسربين من المدرسة موهوبون؟",
+    options: ["أ. ١٠٪", "ب. ٢٠٪", "ج. ٢٥٪", "د. ٣٠٪"],
+    answer: 2,
+    explain: "٢٥٪ من المتسربين موهوبون لأن المدرسة لا تشبع حاجاتهم ورغباتهم."
+  },
+  {
+    section: "السؤال الخامس — حاجات التلاميذ",
+    type: "mcq",
+    q: "من الأمور الواجب على المنهج مراعاتها لإشباع حاجات الأفراد:",
+    options: [
+      "أ. التركيز على الحفظ والاستظهار",
+      "ب. تنمية مهارات التفكير لدى الطالب",
+      "ج. إعطاء المعلم حرية اختيار المحتوى",
+      "د. الاكتفاء بالكتاب المدرسي"
+    ],
+    answer: 1,
+    explain: "من الأمور الأربعة: نشاطات متنوعة، مهارات حل المشكلات، التكيف مع المشكلات الاجتماعية، تنمية مهارات التفكير."
+  },
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+const shuffled = shuffle(questions);
+
+function render() {
+  const q = shuffled[current];
+  answered = false;
+
+  const pct = Math.round((current / shuffled.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `السؤال ${current + 1} من ${shuffled.length}`;
+
+  let html = `<span class="section-badge">${q.section}</span>
+              <div class="question">${q.q}</div>`;
+
+  if (q.type === 'tf') {
+    html += `<div class="tf-row">
+      <button class="tf-btn sahh" onclick="checkTF(true)">✓ صح</button>
+      <button class="tf-btn khata" onclick="checkTF(false)">✗ خطأ</button>
+    </div>`;
+  } else {
+    html += `<div class="options">`;
+    q.options.forEach((opt, i) => {
+      html += `<button class="option-btn" onclick="checkMCQ(${i})">${opt}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="feedback" id="feedback"></div>
+           <button class="next-btn" id="nextBtn" onclick="next()">
+             ${current < shuffled.length - 1 ? 'السؤال التالي ←' : 'إنهاء المذاكرة ✓'}
+           </button>`;
+
+  document.getElementById('cardBody').innerHTML = html;
+}
+
+function showFeedback(correct, explain) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = (correct ? '✅ إجابة صحيحة! ' : '❌ إجابة خاطئة. ') + explain;
+  document.getElementById('nextBtn').classList.add('show');
+  answered = true;
+}
+
+function checkTF(val) {
+  if (answered) return;
+  const q = shuffled[current];
+  const correct = val === q.answer;
+  if (correct) score++;
+
+  document.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.disabled = true;
+    const isTrue = btn.classList.contains('sahh');
+    if (isTrue === q.answer) btn.classList.add('correct');
+    else if (isTrue === val && !correct) btn.classList.add('wrong');
+  });
+
+  showFeedback(correct, q.explain);
+}
+
+function checkMCQ(idx) {
+  if (answered) return;
+  const q = shuffled[current];
+  const correct = idx === q.answer;
+  if (correct) score++;
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === idx && !correct) btn.classList.add('wrong');
+  });
+
+  showFeedback(correct, q.explain);
+}
+
+function next() {
+  current++;
+  if (current >= shuffled.length) {
+    showScore();
+  } else {
+    render();
+  }
+}
+
+function showScore() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressText').textContent = 'انتهت المذاكرة!';
+
+  const pct = Math.round((score / shuffled.length) * 100);
+  let title, msg;
+
+  if (pct >= 90) { title = "ممتاز! 🌟"; msg = "أداء رائع — أنت مستعد للاختبار بإذن الله."; }
+  else if (pct >= 75) { title = "جيد جدًا 👍"; msg = "نتيجة جيدة — راجع الأسئلة التي أخطأت فيها مرة أخرى."; }
+  else if (pct >= 60) { title = "جيد 📚"; msg = "تحتاج إلى مراجعة إضافية في بعض المحاور."; }
+  else { title = "تحتاج مراجعة 💪"; msg = "لا تستسلم — أعد المذاكرة مرة أخرى وستتحسن."; }
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreTotal').textContent = `من ${shuffled.length}`;
+  document.getElementById('scoreTitle').textContent = title;
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('scoreScreen').classList.add('show');
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  shuffled.sort(() => Math.random() - 0.5);
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('scoreScreen').classList.remove('show');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
